@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة علامة امتحان الكفاية في اللغة العربية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-900:#12241F;
+    --ink-800:#1B342C;
+    --panel-border: rgba(201,162,78,0.32);
+    --paper:#F1E9D8;
+    --gold:#C9A24E;
+    --gold-light:#E4C878;
+    --gold-soft: rgba(201,162,78,0.16);
+    --muted:#9FB6AD;
+    --rust:#B0685A;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(circle at 50% -10%, #1E3A31, var(--ink-900) 62%);
+    color: var(--paper);
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+    min-height:100vh;
+    padding: 36px 16px 56px;
+    display:flex;
+    justify-content:center;
+  }
+  .sheet{ width:100%; max-width:640px; }
+
+  header.title-block{ text-align:center; margin-bottom:26px; }
+  .eyebrow{
+    color: var(--gold);
+    letter-spacing: 1px;
+    font-size: 13px;
+    opacity:.9;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Amiri', serif;
+    font-weight:700;
+    font-size: 28px;
+    line-height:1.35;
+    margin: 0;
+    color: var(--paper);
+  }
+  .rule{
+    width:110px; height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto 0;
+  }
+  .sub{ color:var(--muted); font-size:14px; line-height:1.7; margin-top:12px; }
+
+  .card{
+    background: var(--ink-800);
+    border:1px solid var(--panel-border);
+    border-radius:14px;
+    padding: 20px 20px 22px;
+    margin-bottom:16px;
+  }
+  .level-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:10px; margin-bottom:6px;
+  }
+  .level-name{ font-family:'Amiri', serif; font-size:18px; flex:1; }
+  .level-weight{
+    font-size:12px; color: var(--ink-900); background: var(--gold);
+    padding: 3px 10px; border-radius: 999px; font-weight:600;
+    white-space:nowrap; flex-shrink:0; margin-top:2px;
+  }
+  .level-hint{ font-size:12.5px; color:var(--muted); line-height:1.6; margin-bottom:14px; }
+
+  .inputs-row{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .field label{ display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
+  .field input{
+    width:100%; background: var(--ink-900);
+    border:1px solid rgba(201,162,78,0.25); border-radius:8px;
+    padding:10px 12px; color:var(--paper); font-size:16px;
+    font-family:'IBM Plex Sans Arabic', sans-serif; text-align:right;
+  }
+  .field input:focus{
+    outline:none; border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-soft);
+  }
+  .progress-track{
+    height:6px; border-radius:999px; background: rgba(201,162,78,0.12);
+    margin-top:14px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius:999px; transition: width .35s ease;
+  }
+  .warn{ font-size:12px; color: var(--rust); margin-top:8px; display:none; }
+
+  .calc-row{ text-align:center; margin: 20px 0 6px; }
+  .calc-btn{
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    color: var(--ink-900);
+    border:none;
+    border-radius:10px;
+    padding:13px 34px;
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-weight:700;
+    font-size:15.5px;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(201,162,78,0.18);
+  }
+  .calc-btn:hover{ filter:brightness(1.06); }
+  .calc-btn:active{ transform: translateY(1px); }
+  .calc-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+
+  .reset-row{ text-align:center; margin: 10px 0 22px; }
+  .reset-row button{
+    background:none; border:none; color:var(--muted);
+    font-family:'IBM Plex Sans Arabic', sans-serif; font-size:13px;
+    text-decoration:underline; cursor:pointer; padding:6px;
+  }
+  .reset-row button:focus-visible{ outline:2px solid var(--gold); border-radius:4px; }
+
+  .error-msg{
+    display:none;
+    color: var(--rust);
+    background: rgba(176,104,90,0.12);
+    border:1px solid rgba(176,104,90,0.35);
+    border-radius:10px;
+    padding:13px 16px;
+    font-size:14px;
+    text-align:center;
+    margin: 6px 0 22px;
+  }
+
+  .result{ text-align:center; margin-top: 12px; }
+  .seal-wrap{ position:relative; width:216px; height:216px; margin:0 auto; }
+  .seal-wrap::before{
+    content:''; position:absolute; inset:-14px; border-radius:50%;
+    background: radial-gradient(circle, rgba(201,162,78,0.14), transparent 70%);
+    z-index:-1;
+  }
+  .seal-wrap svg{ width:100%; height:100%; }
+  .seal-score{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .seal-score .num{
+    font-family:'IBM Plex Sans Arabic', sans-serif; font-weight:700;
+    font-size:44px; color: var(--paper); line-height:1;
+  }
+  .seal-score .of100{ font-size:12px; color: var(--muted); margin-top:6px; letter-spacing:.5px; }
+
+  .status{ margin-top:20px; font-family:'Amiri', serif; font-size:20px; }
+  .status.pass{ color: var(--gold-light); }
+  .status.fail{ color: var(--rust); }
+  .status-note{ font-size:13px; color:var(--muted); margin-top:6px; }
+
+  footer{
+    margin-top:36px; text-align:center; font-size:12px;
+    color:var(--muted); line-height:1.9;
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="title-block">
+    <div class="eyebrow">امتحان الكفاية في اللغة العربية</div>
+    <h1>حاسبة العلامة النهائية</h1>
+    <div class="rule"></div>
+    <p class="sub">أدخل عدد أسئلة كل مستوى، وعدد إجاباتك الصحيحة فيه، ثم اضغط زر "احسب العلامة" لعرض علامتك من 100.</p>
+  </header>
+
+  <div id="levels"></div>
+
+  <div class="calc-row">
+    <button id="calcBtn" type="button" class="calc-btn">احسب العلامة</button>
+  </div>
+
+  <div class="reset-row">
+    <button id="resetBtn" type="button">إعادة ضبط الحقول</button>
+  </div>
+
+  <div class="error-msg" id="errorMsg">يرجى تعبئة كل الحقول</div>
+
+  <div class="result" id="resultBox">
+    <div class="seal-wrap">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(201,162,78,0.15)" stroke-width="10"/>
+        <circle id="progressRing" cx="100" cy="100" r="88" fill="none" stroke="url(#goldGrad)"
+                stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+        <line x1="100" y1="180" x2="100" y2="196" stroke="#9FB6AD" stroke-width="2" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#E4C878"/>
+            <stop offset="100%" stop-color="#B4863A"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="seal-score">
+        <div class="num" id="scoreNum">0.0</div>
+        <div class="of100">من 100</div>
+      </div>
+    </div>
+    <div class="status" id="statusText">أدخل بياناتك بالأعلى</div>
+  </div>
+
+  <footer>
+    توزيع الامتحان: الفهم والاستيعاب 38% — التراكيب اللغوية (1) 26.5% — التراكيب اللغوية (2) 26.5% — المعجم والدلالة 9%<br>
+    أداة تقديرية غير رسمية وغير تابعة لمجمع اللغة العربية الأردني، والعلامة الرسمية للنجاح هي 50%.
+  </footer>
+</div>
+
+<script>
+const LEVELS = [
+  { id:'l1', name:'المستوى الأول: الفهم والاستيعاب', hint:'فهم نص علمي أو ثقافي أو اجتماعي — 10 أسئلة عادةً', weight:38, defaultTotal:10 },
+  { id:'l2', name:'المستوى الثاني: التراكيب اللغوية ١', hint:'اختيار الصياغة الصحيحة لغويًا — من 21 إلى 23 سؤالًا عادةً', weight:26.5, defaultTotal:22 },
+  { id:'l3', name:'المستوى الثالث: التراكيب اللغوية ٢', hint:'تحديد الخطأ النحوي أو الصرفي أو الإملائي — من 21 إلى 23 سؤالًا عادةً', weight:26.5, defaultTotal:22 },
+  { id:'l4', name:'المستوى الرابع: المعجم والدلالة', hint:'إكمال الفراغ دلاليًا أو اختيار علامة الترقيم — من 4 إلى 8 أسئلة', weight:9, defaultTotal:6 },
+];
+
+const levelsContainer = document.getElementById('levels');
+
+LEVELS.forEach(level => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="level-head">
+      <span class="level-name">${level.name}</span>
+      <span class="level-weight">${level.weight}%</span>
+    </div>
+    <div class="level-hint">${level.hint}</div>
+    <div class="inputs-row">
+      <div class="field">
+        <label for="${level.id}-total">عدد أسئلة هذا المستوى</label>
+        <input type="number" inputmode="numeric" min="0" step="1" id="${level.id}-total" value="${level.defaultTotal}">
+      </div>
+      <div class="field">
+        <label for="${level.id}-correct">عدد إجاباتك الصحيحة</label>
+        <input type="number" inputmode="numeric" min="0" step="1" id="${level.id}-correct" value="0">
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="${level.id}-fill"></div></div>
+    <div class="warn" id="${level.id}-warn">عدد الإجابات الصحيحة أكبر من عدد الأسئلة — تحقق من الرقمين</div>
+  `;
+  levelsContainer.appendChild(card);
+});
+
+const scoreNumEl = document.getElementById('scoreNum');
+const ring = document.getElementById('progressRing');
+const statusText = document.getElementById('statusText');
+const calcBtn = document.getElementById('calcBtn');
+const errorMsg = document.getElementById('errorMsg');
+const resultBox = document.getElementById('resultBox');
+const RADIUS = 88;
+const CIRC = 2 * Math.PI * RADIUS;
+ring.style.strokeDasharray = CIRC.toFixed(2);
+ring.style.strokeDashoffset = CIRC.toFixed(2);
+ring.style.transition = 'stroke-dashoffset .4s ease';
+
+// النتيجة مخفية حتى الضغط على زر "احسب العلامة"
+resultBox.style.display = 'none';
+
+function fieldsAreComplete(){
+  return LEVELS.every(level => {
+    const t = document.getElementById(`${level.id}-total`).value.trim();
+    const c = document.getElementById(`${level.id}-correct`).value.trim();
+    return t !== '' && c !== '';
+  });
+}
+
+function recalc(){
+  let finalScore = 0;
+
+  LEVELS.forEach(level => {
+    const totalInput = document.getElementById(`${level.id}-total`);
+    const correctInput = document.getElementById(`${level.id}-correct`);
+    const warn = document.getElementById(`${level.id}-warn`);
+    const fill = document.getElementById(`${level.id}-fill`);
+
+    let t = parseFloat(totalInput.value);
+    let c = parseFloat(correctInput.value);
+    if (isNaN(t) || t < 0) t = 0;
+    if (isNaN(c) || c < 0) c = 0;
+
+    if (c > t){
+      warn.style.display = 'block';
+      c = t;
+    } else {
+      warn.style.display = 'none';
+    }
+
+    const ratio = t > 0 ? (c / t) : 0;
+    fill.style.width = (ratio * 100).toFixed(1) + '%';
+    finalScore += ratio * level.weight;
+  });
+
+  finalScore = Math.max(0, Math.min(100, finalScore));
+  scoreNumEl.textContent = finalScore.toFixed(1);
+
+  const offset = CIRC * (1 - finalScore / 100);
+  ring.style.strokeDashoffset = offset.toFixed(2);
+
+  if (finalScore >= 50){
+    statusText.textContent = 'ناجح — تتجاوز نسبة النجاح';
+    statusText.className = 'status pass';
+  } else {
+    statusText.textContent = 'دون نسبة النجاح حتى الآن';
+    statusText.className = 'status fail';
+  }
+}
+
+function handleCalc(){
+  if (!fieldsAreComplete()){
+    errorMsg.style.display = 'block';
+    resultBox.style.display = 'none';
+    return;
+  }
+  errorMsg.style.display = 'none';
+  resultBox.style.display = 'block';
+  recalc();
+}
+
+function resetAll(){
+  LEVELS.forEach(level => {
+    document.getElementById(`${level.id}-total`).value = level.defaultTotal;
+    document.getElementById(`${level.id}-correct`).value = 0;
+  });
+  errorMsg.style.display = 'none';
+  resultBox.style.display = 'none';
+}
+
+// إخفاء رسالة الخطأ فور بدء المستخدم بتصحيح الحقول
+document.addEventListener('input', (e) => {
+  if (e.target.tagName === 'INPUT' && errorMsg.style.display === 'block'){
+    errorMsg.style.display = 'none';
+  }
+});
+
+calcBtn.addEventListener('click', handleCalc);
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+</script>
+</body>
+</html>
